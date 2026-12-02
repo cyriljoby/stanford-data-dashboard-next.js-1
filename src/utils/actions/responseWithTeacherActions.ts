@@ -6,6 +6,8 @@ import {
   validateWithZodSchema,
 } from "../schemas";
 import { getUser } from "./userActions";
+import { getStudentI18n } from "../i18n";
+import { applyFormTranslation } from "../formTranslation";
 
 export const createResponseWithTeacher = async (
   prevState: any,
@@ -89,7 +91,13 @@ export const createResponseWithTeacher = async (
     });
 
     // Build query params including title (avoids path encoding issues with slashes)
-    const queryParams = new URLSearchParams({ title: form.title });
+    // `title` stays English for the certificate; `displayTitle` is what the
+    // student sees on the success page.
+    const { language } = await getStudentI18n();
+    const queryParams = new URLSearchParams({
+      title: form.title,
+      displayTitle: applyFormTranslation(form, language?.code ?? null).title,
+    });
 
     if (form.provideCertificate) {
       queryParams.set("certificate", "true");

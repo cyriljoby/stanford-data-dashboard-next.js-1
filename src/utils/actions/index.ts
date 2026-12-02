@@ -6,3 +6,4 @@ export * from "./responseWithTeacherActions";
 export * from "./responseWithoutTeacherActions";
 export * from "./metricActions";
 export * from "./distributionActions";
+export * from "./translationActions";

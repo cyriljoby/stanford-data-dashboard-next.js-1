@@ -14,31 +14,37 @@ import FormContainer from "@/components/form/FormContainer";
 import { findUserByCode, getSingleActiveForm } from "@/utils/actions";
 import { Input } from "@/components/ui/input";
 import Logo from "@/components/global/Logo";
+import { getStudentI18n, makeT } from "@/utils/i18n";
 
 const EnterCodePage = async ({ params }: any) => {
   const { formId } = await params;
   const { provideCertificate } = await getSingleActiveForm(formId);
+  const t = makeT((await getStudentI18n()).strings);
 
   return (
     <div className="grid h-lvh place-items-center">
       <Card className="w-full max-w-lg">
         <Logo />
         <CardHeader>
-          <CardTitle>Enter Code</CardTitle>
+          <CardTitle>{t("enterCodeTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
           <FormContainer action={findUserByCode}>
             <Input name="formId" type="hidden" value={formId} />
-            <FormInput name="code" type="text" label="teacher code" />
-            <SubmitButton text="next" className="w-full" />
+            <FormInput name="code" type="text" label={t("teacherCode")} />
+            <SubmitButton
+              text={t("next")}
+              pendingText={t("pleaseWait")}
+              className="w-full"
+            />
           </FormContainer>
         </CardContent>
         {!provideCertificate && (
           <CardFooter>
-            Don&apos;t have a teacher code?
+            {t("noTeacherCode")}
             <Button variant="link" className="pl-1" asChild>
               <Link href={`/student/selectStudentLocation/${formId}`}>
-                Click here
+                {t("clickHere")}
               </Link>
             </Button>
           </CardFooter>

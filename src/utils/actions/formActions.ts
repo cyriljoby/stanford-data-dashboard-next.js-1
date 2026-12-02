@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
 import { question } from "../types";
 import { Prisma, SurveyTypes } from "@prisma/client";
+import { remapTranslations } from "../formTranslation";
 
 // Ids of questions that already have at least one stored answer. An option's
 // `code` is the only thing responses record, so changing it on a question that
@@ -163,6 +164,10 @@ export const duplicateForm = async (prevState: any, formData: FormData) => {
       );
     }
 
+    // New question ids for the copy; translations follow them so the copy
+    // starts out translated too.
+    const idMap = new Map(source.questions.map((q) => [q.id, uuidv4()]));
+
     await prisma.form.create({
       data: {
         title,
@@ -174,8 +179,11 @@ export const duplicateForm = async (prevState: any, formData: FormData) => {
         questions: {
           set: source.questions.map((q: any) => ({
             ...q,
-            id: uuidv4(),
+            id: idMap.get(q.id)!,
           })),
+        },
+        translations: {
+          set: remapTranslations(source.translations ?? [], idMap),
         },
       },
     });

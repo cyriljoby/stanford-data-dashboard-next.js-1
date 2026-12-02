@@ -1,6 +1,8 @@
 "use server";
 
 import { prisma } from "../db";
+import { getStudentI18n } from "../i18n";
+import { applyFormTranslation } from "../formTranslation";
 import { renderError } from "../helpers";
 import {
   createResponseWithoutTeacherSchema,
@@ -83,7 +85,13 @@ export const createResponseWithoutTeacher = async (
 
     return {
       message: "Successfully submitted form",
-      redirect: `/student/submissionSuccess?title=${encodeURIComponent(form.title)}`,
+      redirect: `/student/submissionSuccess?${new URLSearchParams({
+        title: form.title,
+        displayTitle: applyFormTranslation(
+          form,
+          (await getStudentI18n()).language?.code ?? null
+        ).title,
+      }).toString()}`,
     };
   } catch (error) {
     return renderError(error);

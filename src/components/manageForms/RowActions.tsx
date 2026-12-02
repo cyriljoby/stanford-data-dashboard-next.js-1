@@ -26,6 +26,7 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
+import { Languages } from "lucide-react";
 
 type SurveyType = "pre" | "post";
 
@@ -105,6 +106,12 @@ const RowActions = ({
             <DropdownMenuItem>
               <CiEdit />
               Edit
+            </DropdownMenuItem>
+          </Link>
+          <Link href={`/dashboard/manageForms/translations/${formId}`}>
+            <DropdownMenuItem>
+              <Languages />
+              Translate
             </DropdownMenuItem>
           </Link>
           <DropdownMenuItem

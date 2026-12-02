@@ -25,12 +25,14 @@ type SubmitButtonProps = {
   text?: string;
   size?: btnSize;
   disabled?: boolean;
+  pendingText?: string;
 };
 
 export const SubmitButton = ({
   className = "",
   text = "submit",
   size = "lg",
+  pendingText = "Please wait...",
 }: SubmitButtonProps) => {
   const { pending } = useFormStatus();
   return (
@@ -43,7 +45,7 @@ export const SubmitButton = ({
       {pending ? (
         <>
           <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
-          Please wait...
+          {pendingText}
         </>
       ) : (
         text

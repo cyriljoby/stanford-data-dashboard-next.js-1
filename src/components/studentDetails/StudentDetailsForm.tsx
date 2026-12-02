@@ -6,20 +6,25 @@ import SchoolAndPeriodInput from "./SchoolAndPeriodInput";
 import { SubmitButton } from "../form/Buttons";
 import { redirect } from "next/navigation";
 import { FORM_PAIRS } from "@/config/formMappings";
+import { useI18n } from "../i18n/I18nProvider";
 
 const StudentDetailsForm = ({
   teacherLocations,
   formTitle,
+  translatedTitle = null,
   formType,
   routeParams,
   allForms,
 }: {
   teacherLocations: UserLocation[];
   formTitle: string;
+  // The form's title in the student's language, when it has a translation.
+  translatedTitle?: string | null;
   formType: Form["type"];
   routeParams: { formId: string; teacherId: string; name: string };
   allForms?: Form[];
 }) => {
+  const { t } = useI18n();
   // Strip version suffixes from form title for display
   let baseFormName = formTitle
     .replace(/\s*\(elem\)/i, "")
@@ -46,16 +51,19 @@ const StudentDetailsForm = ({
     text: (i + 1).toString(),
     value: (i + 1).toString(),
   }));
-  grades.unshift({ text: "k", value: "k" });
-  grades.push({ text: "college or above", value: "college or above" });
+  // Values stay English: they are what gets stored with the response.
+  grades.unshift({ text: t("kindergarten"), value: "k" });
+  grades.push({ text: t("collegeOrAbove"), value: "college or above" });
 
   // Display base form name without (elem) or (middle school and above) suffix
   const displayFormTitle = baseFormName;
-  const formOptions = [{ text: displayFormTitle, value: displayFormTitle }];
+  const formOptions = [
+    { text: translatedTitle || displayFormTitle, value: displayFormTitle },
+  ];
 
   const types = [
-    { text: "before lesson", value: "pre" },
-    { text: "after lesson", value: "post" },
+    { text: t("beforeLesson"), value: "pre" },
+    { text: t("afterLesson"), value: "post" },
   ];
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -129,25 +137,32 @@ const StudentDetailsForm = ({
       )}
       <SelectInput
         name="grade"
-        placeholder="select your grade"
+        label={t("grade")}
+        placeholder={t("selectYourGrade")}
         options={grades}
         defaultValue=""
       />
       <SelectInput
         name="title"
-        placeholder="select your form"
+        label={t("form")}
+        placeholder={t("selectYourForm")}
         options={formOptions}
         defaultValue={displayFormTitle}
         disabled={true}
       />
       <SelectInput
         name="type"
-        placeholder="select when you are taking this form"
+        label={t("when")}
+        placeholder={t("selectWhen")}
         options={types}
         defaultValue={formType}
         disabled={true}
       />
-      <SubmitButton text="next" className="w-full mt-4" />
+      <SubmitButton
+        text={t("next")}
+        pendingText={t("pleaseWait")}
+        className="w-full mt-4"
+      />
     </form>
   );
 };

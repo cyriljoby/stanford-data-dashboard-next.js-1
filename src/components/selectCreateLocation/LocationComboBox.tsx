@@ -26,6 +26,9 @@ interface LocationComboBoxProps {
   // Optional fields say so in the placeholder and can be cleared by
   // selecting the current value again.
   optional?: boolean;
+  // Override the generated English text (used on translated student pages).
+  placeholder?: string;
+  emptyText?: string;
 }
 
 const LocationComboBox = ({
@@ -35,9 +38,12 @@ const LocationComboBox = ({
   options,
   marginBottom = 4,
   optional = false,
+  placeholder: placeholderOverride,
+  emptyText,
 }: LocationComboBoxProps) => {
   const [open, setOpen] = useState(false);
-  const placeholder = `Select a ${name}${optional ? " (optional)" : ""}`;
+  const placeholder =
+    placeholderOverride ?? `Select a ${name}${optional ? " (optional)" : ""}`;
   return (
     <div className={`mb-${marginBottom}`}>
       <Input name={name} value={value} type="hidden" />
@@ -63,7 +69,7 @@ const LocationComboBox = ({
           <Command>
             <CommandInput placeholder={placeholder} className="h-9" />
             <CommandList>
-              <CommandEmpty>No {name} found.</CommandEmpty>
+              <CommandEmpty>{emptyText ?? `No ${name} found.`}</CommandEmpty>
               <CommandGroup>
                 {options.map((option) => (
                   <CommandItem

@@ -12,12 +12,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useState } from "react";
+import { useI18n } from "../i18n/I18nProvider";
 
 const SchoolAndPeriodInput = ({
   teacherLocations,
 }: {
   teacherLocations: UserLocation[];
 }) => {
+  const { t } = useI18n();
   const [multiplePeriods, setMultiplePeriods] = useState(false);
 
   const periods = Array.from({ length: 11 }, (_, i) => {
@@ -42,11 +44,11 @@ const SchoolAndPeriodInput = ({
         required
       >
         <SelectTrigger className="w-full mt-3 capitalize">
-          <SelectValue placeholder="select your school" />
+          <SelectValue placeholder={t("selectYourSchool")} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectLabel className="capitalize">school</SelectLabel>
+            <SelectLabel className="capitalize">{t("school")}</SelectLabel>
             {teacherLocations.map((teacherLocation) => {
               const { id, school } = teacherLocation;
               return (
@@ -61,7 +63,8 @@ const SchoolAndPeriodInput = ({
       {multiplePeriods && (
         <SelectInput
           name="period"
-          placeholder="select your period"
+          label={t("period")}
+          placeholder={t("selectYourPeriod")}
           options={periods}
         />
       )}

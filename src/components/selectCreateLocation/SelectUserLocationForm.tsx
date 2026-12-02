@@ -12,6 +12,8 @@ import { Input } from "../ui/input";
 import { actionFunction } from "@/utils/types";
 import { toast } from "sonner";
 import { redirect } from "next/navigation";
+import { useI18n } from "../i18n/I18nProvider";
+import type { StudentStringKey } from "@/config/studentStrings";
 
 const SelectUserLocationForm = ({
   role,
@@ -30,6 +32,18 @@ const SelectUserLocationForm = ({
   selectedUserCanAccessNonUS?: boolean;
   storeLocallyOnly?: boolean;
 }) => {
+  const { t } = useI18n();
+  // Students see translated labels; teachers and admins keep the generated
+  // English ones.
+  const studentText = (field: string) => {
+    if (!storeLocallyOnly) return {};
+    const key = `select${field[0].toUpperCase()}${field.slice(1)}`;
+    return {
+      placeholder: t(key as StudentStringKey),
+      emptyText: t("noResults"),
+    };
+  };
+
   const [userLocation, setUserLocation] = useState({
     country: "UNITED STATES",
     state: "",
@@ -170,7 +184,7 @@ const SelectUserLocationForm = ({
       !userLocation.school ||
       (userLocation.country === "UNITED STATES" && !userLocation.state)
     ) {
-      toast.error("Please fill out all required location fields");
+      toast.error(t("fillLocationFields"));
       return;
     }
 
@@ -179,7 +193,7 @@ const SelectUserLocationForm = ({
   };
 
   const renderFormContents = () => {
-    const submitBtnText = storeLocallyOnly ? "next" : "add location";
+    const submitBtnText = storeLocallyOnly ? t("next") : "add location";
 
     return (
       <>
@@ -193,6 +207,7 @@ const SelectUserLocationForm = ({
           <Input type="hidden" name="locationId" value={locationId} />
         )}
         <LocationComboBox
+          {...studentText("country")}
           name="country"
           value={userLocation.country}
           onChange={(country) =>
@@ -202,6 +217,7 @@ const SelectUserLocationForm = ({
         />
         {requireState && (
           <LocationComboBox
+            {...studentText("state")}
             name="state"
             value={userLocation.state}
             onChange={(state) =>
@@ -233,6 +249,7 @@ const SelectUserLocationForm = ({
         {requireCityAndSchool && (
           <>
             <LocationComboBox
+              {...studentText("city")}
               name="city"
               value={userLocation.city}
               onChange={(city) =>
@@ -241,6 +258,7 @@ const SelectUserLocationForm = ({
               options={cities}
             />
             <LocationComboBox
+              {...studentText("school")}
               name="school"
               value={userLocation.school}
               onChange={(school) =>
@@ -251,7 +269,11 @@ const SelectUserLocationForm = ({
           </>
         )}
         {role !== Roles.stanford && <MultiplePeriodsCheckbox />}
-        <SubmitButton text={submitBtnText} className="w-full mt-4" />
+        <SubmitButton
+          text={submitBtnText}
+          pendingText={storeLocallyOnly ? t("pleaseWait") : undefined}
+          className="w-full mt-4"
+        />
       </>
     );
   };

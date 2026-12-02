@@ -14,8 +14,10 @@ import { emailCertificate } from "@/utils/actions";
 import { useSearchParams } from "next/navigation";
 import React, { Suspense, useEffect, useState } from "react";
 import { useFormState } from "react-dom";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 const SubmissionSuccessContent = () => {
+  const { t } = useI18n();
   const [certificateUrl, setCertificateUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,6 +27,7 @@ const SubmissionSuccessContent = () => {
 
   const searchParams = useSearchParams();
   const title = searchParams.get("title") || "";
+  const displayTitle = searchParams.get("displayTitle") || title;
   const showCertificate = searchParams.get("certificate") === "true";
   const teacherEmail = searchParams.get("teacherEmail") || "";
   const teacherName = searchParams.get("teacherName") || "";
@@ -42,20 +45,18 @@ const SubmissionSuccessContent = () => {
   }, [state]);
 
   return (
-    <div className="w-full mx-auto p-8 max-w-3xl">
+    <div className="w-full mx-auto p-8 pt-16 max-w-3xl">
       <TitleInput
-        defaultValue={title}
-        description="Your response has been recorded."
+        defaultValue={displayTitle}
+        description={t("responseRecorded")}
         disabled={true}
       />
 
       {certificateUrl && (
         <Card className="mt-4">
           <CardHeader>
-            <CardTitle>Your Certificate</CardTitle>
-            <CardDescription>
-              Your certificate has been emailed. You can also view it below.
-            </CardDescription>
+            <CardTitle>{t("yourCertificate")}</CardTitle>
+            <CardDescription>{t("certificateEmailed")}</CardDescription>
           </CardHeader>
           <CardContent>
             <iframe
@@ -70,21 +71,26 @@ const SubmissionSuccessContent = () => {
       {showCertificate && !certificateUrl && (
         <Card className="mt-4">
           <CardHeader>
-            <CardTitle>Certificate of Completion</CardTitle>
-            <CardDescription>
-              Enter your name and any emails other than your teacher that you
-              want to to recieve your certificate. Neither will be stored or
-              linked to your form response.
-            </CardDescription>
+            <CardTitle>{t("certificateTitle")}</CardTitle>
+            <CardDescription>{t("certificateDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form action={formAction}>
               <input type="hidden" name="formTitle" value={title} />
               <input type="hidden" name="teacherEmail" value={teacherEmail} />
               <input type="hidden" name="teacherName" value={teacherName} />
-              <FormInput name="name" type="text" />
-              <FormInput name="email" type="email" required={false} />
-              <SubmitButton text="email certificate" className="w-full" />
+              <FormInput name="name" type="text" label={t("name")} />
+              <FormInput
+                name="email"
+                type="email"
+                label={t("email")}
+                required={false}
+              />
+              <SubmitButton
+                text={t("emailCertificate")}
+                pendingText={t("pleaseWait")}
+                className="w-full"
+              />
             </form>
           </CardContent>
         </Card>

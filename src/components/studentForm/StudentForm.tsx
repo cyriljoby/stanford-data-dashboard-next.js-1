@@ -11,6 +11,7 @@ import {
   createResponseWithoutTeacher,
   createResponseWithTeacher,
 } from "@/utils/actions";
+import { useI18n } from "../i18n/I18nProvider";
 
 type QuestionItem = Form["questions"][0];
 
@@ -49,6 +50,7 @@ const StudentForm = ({
   formId: string;
   teacherId: string;
 }) => {
+  const { t } = useI18n();
   const joinedWithTeacherCode = teacherId !== "0";
   const [studentLocation, setStudentLocation] = useState("");
   const [studentDetails, setStudentDetails] = useState("");
@@ -78,7 +80,11 @@ const StudentForm = ({
         }
         return <Question key={i} question={item.question} />;
       })}
-      <SubmitButton text="submit" className="w-full mt-3" />
+      <SubmitButton
+        text={t("submit")}
+        pendingText={t("pleaseWait")}
+        className="w-full mt-3"
+      />
     </FormContainer>
   );
 };

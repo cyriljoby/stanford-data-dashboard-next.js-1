@@ -1,5 +1,6 @@
 "use server";
 import { prisma } from "../db";
+import { getStudentI18n, makeT } from "../i18n";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
@@ -90,7 +91,7 @@ export const findUserByCode = async (prevState: any, formData: FormData) => {
     });
 
     if (!teacher) {
-      throw Error("Invalid teacher code");
+      throw Error(makeT((await getStudentI18n()).strings)("invalidTeacherCode"));
     }
 
     return {

@@ -93,6 +93,44 @@ model Form {
   createdAt DateTime @default(now())
   responsesWithTeacher ResponseWithTeacher[]
   responsesWithoutTeacher ResponseWithoutTeacher[]
+  translations FormTranslation[]
+}
+
+// Translations are keyed by question id and option code, never by position,
+// so reordering or adding questions can't attach a translation to the wrong
+// item. `source` is the English text that was translated, kept so the editor
+// can flag translations whose English has since changed.
+type OptionTranslation {
+  code Int
+  source String
+  text String
+}
+
+type QuestionTranslation {
+  questionId String
+  source String
+  text String
+  options OptionTranslation[]
+}
+
+type FormTranslation {
+  language String
+  titleSource String
+  title String
+  questions QuestionTranslation[]
+  updatedAt DateTime
+}
+
+// A language students can pick. `strings` holds the translated interface text
+// (buttons, labels), keyed like EN_STUDENT_STRINGS; missing keys fall back to
+// English.
+model Language {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  code String @unique
+  name String
+  nativeName String
+  strings Json
+  createdAt DateTime @default(now())
 }
 
 type Answer {
